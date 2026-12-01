@@ -1,0 +1,5 @@
+{
+  "name": "Мой лаунчер",
+  "version": "1.0.0",
+  "parameter": "menu:https://ВАШ_НИК.github.io/ВАШ_РЕПО/menu.json"
+}

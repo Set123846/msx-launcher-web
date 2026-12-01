@@ -1,0 +1,13 @@
+{
+  "headline": "Мои приложения",
+  "menu": [
+    { "label": "YouTube",   "action": "link:https://youtube.com" },
+    { "label": "VK",        "action": "link:https://vk.com" },
+    { "label": "Rutube",    "action": "link:https://rutube.ru" },
+    { "label": "VK Video",  "action": "link:https://vk.com/video" },
+    { "label": "TikTok",    "action": "link:https://tiktok.com" },
+    { "label": "Telegram",  "action": "link:https://web.telegram.org" },
+    { "label": "Zona",      "action": "link:https://m.zona.ms" },
+    { "label": "MAX",       "action": "link:https://web.max.ru" }
+  ]
+}

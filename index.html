@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mega Launcher 200 • MSX</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #1a1e2b, #0b0d14);
+            color: #fff;
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== ШАПКА ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding-bottom: 1rem;
+        }
+
+        .header-left h1 {
+            font-size: 2rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #fff, #8a9bb8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-left .clock {
+            font-size: 1rem;
+            color: #8a9bb8;
+            font-variant-numeric: tabular-nums;
+            margin-top: 0.3rem;
+        }
+
+        .header-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.8rem;
+        }
+
+        .search-box {
+            background: rgba(30, 35, 50, 0.8);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 30px;
+            padding: 0.5rem 1.2rem;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            width: 280px;
+            transition: 0.2s;
+        }
+
+        .search-box:focus {
+            border-color: rgba(100,150,255,0.5);
+            box-shadow: 0 0 15px rgba(100,150,255,0.2);
+        }
+
+        .filters {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .filter-btn {
+            background: rgba(30, 35, 50, 0.6);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #c0c8d8;
+            padding: 0.4rem 0.9rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: #fff;
+        }
+
+        /* Спец-стиль для вкладки "Самое популярное" */
+        .filter-btn.popular {
+            background: linear-gradient(135deg, rgba(255,80,80,0.25), rgba(255,140,0,0.25));
+            border-color: rgba(255,120,80,0.4);
+            color: #ffb080;
+        }
+
+        .filter-btn.popular.active {
+            background: linear-gradient(135deg, #ff5050, #ff8c00);
+            border-color: transparent;
+            color: #fff;
+        }
+
+        /* ===== КАТЕГОРИИ ===== */
+        .category-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .category-title {
+            font-size: 1.2rem;
+            font-weight: 400;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #8a9bb8;
+            margin-bottom: 0.8rem;
+            padding-left: 0.7rem;
+            border-left: 3px solid #3b82f6;
+        }
+
+        .category-title.popular-title {
+            border-left-color: #ff8c00;
+            color: #ffb080;
+        }
+
+        .category-title .count {
+            font-size: 0.75rem;
+            color: #4a5568;
+            margin-left: 0.5rem;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+
+        /* ===== СЕТКА ===== */
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1rem;
+        }
+
+        /* ===== КАРТОЧКА ===== */
+        .app-card {
+            background: rgba(30, 35, 50, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 1rem 0.6rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1);
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+            overflow: hidden;
+            min-height: 130px;
+            box-shadow: 0 8px 16px -10px rgba(0,0,0,0.5);
+        }
+
+        .app-card:hover,
+        .app-card:focus {
+            background: rgba(45,55,80,0.95);
+            border-color: rgba(100,150,255,0.5);
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 18px 28px -10px rgba(0,100,255,0.3);
+            outline: none;
+            z-index: 2;
+        }
+
+        /* Карточки в топе — чуть выделены */
+        .app-card.top-card {
+            border-color: rgba(255,140,0,0.25);
+        }
+
+        .app-card.top-card:hover,
+        .app-card.top-card:focus {
+            border-color: rgba(255,140,0,0.7);
+            box-shadow: 0 18px 28px -10px rgba(255,120,0,0.35);
+        }
+
+        .app-icon {
+            font-size: 2.4rem;
+            margin-bottom: 0.5rem;
+            line-height: 1;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+        }
+
+        .app-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #e0e6f0;
+            word-break: break-word;
+            line-height: 1.2;
+        }
+
+        .badge-new {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #3b82f6;
+            color: #fff;
+            font-size: 0.55rem;
+            font-weight: bold;
+            padding: 3px 6px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        .badge-top {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: linear-gradient(135deg, #ff5050, #ff8c00);
+            color: #fff;
+            font-size: 0.55rem;
+            font-weight: bold;
+            padding: 3px 6px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Рейтинг внизу карточки */
+        .app-pop {
+            font-size: 0.6rem;
+            color: #ffb080;
+            margin-top: 0.3rem;
+            letter-spacing: 0.5px;
+            opacity: 0.9;
+        }
+
+        /* ===== ФУТЕР ===== */
+        .footer {
+            margin-top: auto;
+            text-align: center;
+            color: #4a5568;
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 1rem;
+        }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 900px) {
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .header-right {
+                align-items: stretch;
+            }
+            .search-box {
+                width: 100%;
+            }
+            .filters {
+                justify-content: flex-start;
+            }
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            .header-left h1 { font-size: 1.4rem; }
+            .app-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+            .app-card { min-height: 110px; padding: 0.7rem 0.4rem; }
+            .app-icon { font-size: 1.9rem; }
+            .app-name { font-size: 0.8rem; }
+            .category-title { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-left">
+            <h1>MEGA LAUNCHER 200</h1>
+            <div class="clock" id="clock">--:--</div>
+        </div>
+        <div class="header-right">
+            <input type="text" class="search-box" id="search" placeholder="🔍 Поиск приложений...">
+            <div class="filters" id="filters"></div>
+        </div>
+    </div>
+
+    <div id="categoriesContainer"></div>
+
+    <div class="footer">
+        Mega Launcher • 200 приложений • MSX Start Parameter
+    </div>
+
+    <script>
+        // ============================================================
+        //  БАЗА ПРИЛОЖЕНИЙ (200 штук)
+        //  popularity — 1..100 (чем выше, тем популярнее)
+        // ============================================================
+
+        const apps = [
+            // ---------- МЕДИА / КИНО ----------
+            { name: "Netflix", icon: "🎬", category: "Медиа", action: "https://www.netflix.com", isNew: false, popularity: 95 },
+            { name: "YouTube", icon: "▶️", category: "Медиа", action: "https://www.youtube.com", isNew: false, popularity: 100 },
+            { name: "Kinopoisk", icon: "🍿", category: "Медиа", action: "https://www.kinopoisk.ru", isNew: false, popularity: 88 },
+            { name: "IVI", icon: "🎥", category: "Медиа", action: "https://www.ivi.ru", isNew: false, popularity: 82 },
+            { name: "Okko", icon: "📽️", category: "Медиа", action: "https://okko.tv", isNew: false, popularity: 78 },
+            { name: "Wink", icon: "💫", category: "Медиа", action: "https://wink.ru", isNew: false, popularity: 72 },
+            { name: "Premier", icon: "🌟", category: "Медиа", action: "https://premier.one", isNew: false, popularity: 65 },
+            { name: "Start", icon: "🚀", category: "Медиа", action: "https://start.ru", isNew: false, popularity: 60 },
+            { name: "Disney+", icon: "🏰", category: "Медиа", action: "https://www.disneyplus.com", isNew: false, popularity: 90 },
+            { name: "HBO Max", icon: "👑", category: "Медиа", action: "https://www.max.com", isNew: false, popularity: 86 },
+            { name: "Amazon Prime", icon: "📦", category: "Медиа", action: "https://www.primevideo.com", isNew: false, popularity: 89 },
+            { name: "Apple TV+", icon: "🍎", category: "Медиа", action: "https://tv.apple.com", isNew: false, popularity: 80 },
+            { name: "Hulu", icon: "💚", category: "Медиа", action: "https://www.hulu.com", isNew: false, popularity: 75 },
+            { name: "Paramount+", icon: "⛰️", category: "Медиа", action: "https://www.paramountplus.com", isNew: false, popularity: 70 },
+            { name: "Peacock", icon: "🦚", category: "Медиа", action: "https://www.peacocktv.com", isNew: false, popularity: 68 },
+            { name: "Crunchyroll", icon: "🍥", category: "Медиа", action: "https://www.crunchyroll.com", isNew: false, popularity: 74 },
+            { name: "MEGOGO", icon: "🎞️", category: "Медиа", action: "https://megogo.net", isNew: false, popularity: 66 },
+            { name: "Tvigle", icon: "📺", category: "Медиа", action: "https://www.tvigle.ru", isNew: false, popularity: 40 },
+            { name: "Vimeo", icon: "🎬", category: "Медиа", action: "https://vimeo.com", isNew: false, popularity: 55 },
+            { name: "Dailymotion", icon: "🎥", category: "Медиа", action: "https://www.dailymotion.com", isNew: false, popularity: 50 },
+            { name: "Twitch", icon: "🎮", category: "Медиа", action: "https://www.twitch.tv", isNew: false, popularity: 87 },
+            { name: "Rutube", icon: "🔴", category: "Медиа", action: "https://rutube.ru", isNew: true, popularity: 92 },
+            { name: "VK Video", icon: "🔵", category: "Медиа", action: "https://vk.com/video", isNew: true, popularity: 94 },
+            { name: "Plex", icon: "📼", category: "Медиа", action: "https://app.plex.tv", isNew: false, popularity: 45 },
+            { name: "Jellyfin", icon: "🪼", category: "Медиа", action: "http://localhost:8096", isNew: true, popularity: 30 },
+            { name: "Zona", icon: "🎭", category: "Медиа", action: "https://m.zona.ms", isNew: true, popularity: 85 },
+            { name: "КиноПоиск HD", icon: "🍿", category: "Медиа", action: "https://hd.kinopoisk.ru", isNew: false, popularity: 79 },
+            { name: "More.tv", icon: "🌊", category: "Медиа", action: "https://more.tv", isNew: false, popularity: 58 },
+            { name: "Kion", icon: "🦁", category: "Медиа", action: "https://kion.ru", isNew: false, popularity: 62 },
+            { name: "Amediateka", icon: "🎪", category: "Медиа", action: "https://www.amediateka.ru", isNew: false, popularity: 54 },
+
+            // ---------- ТВ / IPTV ----------
+            { name: "IPTV Smarters", icon: "📡", category: "ТВ", action: "https://example.com/iptv1", isNew: false, popularity: 35 },
+            { name: "OTT Navigator", icon: "🛰️", category: "ТВ", action: "https://example.com/iptv2", isNew: false, popularity: 33 },
+            { name: "TiviMate", icon: "📺", category: "ТВ", action: "https://example.com/iptv3", isNew: false, popularity: 38 },
+            { name: "Peers.TV", icon: "🔵", category: "ТВ", action: "https://peers.tv", isNew: false, popularity: 42 },
+            { name: "SPB TV", icon: "🌐", category: "ТВ", action: "https://spbtv.com", isNew: false, popularity: 36 },
+            { name: "Лайм HD TV", icon: "🍋", category: "ТВ", action: "https://limehd.tv", isNew: false, popularity: 48 },
+            { name: "Glaz TV", icon: "👁️", category: "ТВ", action: "https://glaz.tv", isNew: false, popularity: 44 },
+            { name: "Wink TV", icon: "💫", category: "ТВ", action: "https://wink.ru/tv", isNew: false, popularity: 56 },
+            { name: "Смотрёшка", icon: "🔭", category: "ТВ", action: "https://smotreshka.tv", isNew: false, popularity: 46 },
+            { name: "Дом.ру ТВ", icon: "🏠", category: "ТВ", action: "https://tv.domru.ru", isNew: false, popularity: 39 },
+            { name: "Ростелеком ТВ", icon: "📞", category: "ТВ", action: "https://rt.ru", isNew: false, popularity: 41 },
+            { name: "МТС ТВ", icon: "📱", category: "ТВ", action: "https://tv.mts.ru", isNew: false, popularity: 53 },
+            { name: "Билайн ТВ", icon: "🟡", category: "ТВ", action: "https://beeline.tv", isNew: false, popularity: 37 },
+            { name: "Мегафон ТВ", icon: "🟢", category: "ТВ", action: "https://megafon.tv", isNew: false, popularity: 43 },
+            { name: "Viju TV", icon: "👀", category: "ТВ", action: "https://viju.tv", isNew: false, popularity: 34 },
+            { name: "CNN", icon: "📰", category: "ТВ", action: "https://edition.cnn.com", isNew: false, popularity: 77 },
+            { name: "BBC News", icon: "🇬🇧", category: "ТВ", action: "https://www.bbc.com/news", isNew: false, popularity: 83 },
+            { name: "Euronews", icon: "🇪🇺", category: "ТВ", action: "https://www.euronews.com", isNew: false, popularity: 61 },
+            { name: "RT", icon: "🔴", category: "ТВ", action: "https://www.rt.com", isNew: false, popularity: 64 },
+            { name: "Al Jazeera", icon: "🌍", category: "ТВ", action: "https://www.aljazeera.com", isNew: false, popularity: 59 },
+
+            // ---------- МУЗЫКА ----------
+            { name: "Spotify", icon: "🎵", category: "Музыка", action: "https://open.spotify.com", isNew: false, popularity: 96 },
+            { name: "Apple Music", icon: "🎶", category: "Музыка", action: "https://music.apple.com", isNew: false, popularity: 88 },
+            { name: "YouTube Music", icon: "🎧", category: "Музыка", action: "https://music.youtube.com", isNew: false, popularity: 91 },
+            { name: "SoundCloud", icon: "☁️", category: "Музыка", action: "https://soundcloud.com", isNew: false, popularity: 73 },
+            { name: "Deezer", icon: "🎼", category: "Музыка", action: "https://www.deezer.com", isNew: false, popularity: 67 },
+            { name: "Tidal", icon: "🌊", category: "Музыка", action: "https://tidal.com", isNew: false, popularity: 57 },
+            { name: "VK Музыка", icon: "🔵", category: "Музыка", action: "https://vk.com/audio", isNew: false, popularity: 89 },
+            { name: "Яндекс Музыка", icon: "🟡", category: "Музыка", action: "https://music.yandex.ru", isNew: false, popularity: 87 },
+            { name: "Shazam", icon: "🔮", category: "Музыка", action: "https://www.shazam.com", isNew: false, popularity: 69 },
+            { name: "Last.fm", icon: "🎤", category: "Музыка", action: "https://www.last.fm", isNew: false, popularity: 52 },
+            { name: "Bandcamp", icon: "🎸", category: "Музыка", action: "https://bandcamp.com", isNew: false, popularity: 49 },
+            { name: "Audius", icon: "🎹", category: "Музыка", action: "https://audius.co", isNew: false, popularity: 28 },
+            { name: "Radio Garden", icon: "📻", category: "Музыка", action: "https://radio.garden", isNew: false, popularity: 47 },
+            { name: "TuneIn", icon: "📡", category: "Музыка", action: "https://tunein.com", isNew: false, popularity: 51 },
+            { name: "iHeartRadio", icon: "❤️", category: "Музыка", action: "https://www.iheart.com", isNew: false, popularity: 63 },
+            { name: "Pandora", icon: "📦", category: "Музыка", action: "https://www.pandora.com", isNew: false, popularity: 66 },
+            { name: "Audiomack", icon: "🔊", category: "Музыка", action: "https://audiomack.com", isNew: false, popularity: 32 },
+            { name: "Mixcloud", icon: "🎚️", category: "Музыка", action: "https://www.mixcloud.com", isNew: false, popularity: 31 },
+            { name: "Napster", icon: "🐱", category: "Музыка", action: "https://www.napster.com", isNew: false, popularity: 25 },
+            { name: "Qobuz", icon: "💎", category: "Музыка", action: "https://www.qobuz.com", isNew: false, popularity: 27 },
+
+            // ---------- ИГРЫ ----------
+            { name: "Steam", icon: "🎮", category: "Игры", action: "https://store.steampowered.com", isNew: false, popularity: 93 },
+            { name: "Epic Games", icon: "🕹️", category: "Игры", action: "https://store.epicgames.com", isNew: false, popularity: 84 },
+            { name: "GOG", icon: "🦌", category: "Игры", action: "https://www.gog.com", isNew: false, popularity: 56 },
+            { name: "Xbox Cloud", icon: "🟢", category: "Игры", action: "https://www.xbox.com/play", isNew: false, popularity: 81 },
+            { name: "GeForce Now", icon: "🟩", category: "Игры", action: "https://www.nvidia.com/geforce-now", isNew: false, popularity: 71 },
+            { name: "PlayStation", icon: "🔵", category: "Игры", action: "https://www.playstation.com", isNew: false, popularity: 90 },
+            { name: "Nintendo", icon: "🔴", category: "Игры", action: "https://www.nintendo.com", isNew: false, popularity: 85 },
+            { name: "Roblox", icon: "🧱", category: "Игры", action: "https://www.roblox.com", isNew: false, popularity: 88 },
+            { name: "Minecraft", icon: "⛏️", category: "Игры", action: "https://www.minecraft.net", isNew: false, popularity: 92 },
+            { name: "Fortnite", icon: "🏗️", category: "Игры", action: "https://www.fortnite.com", isNew: false, popularity: 86 },
+            { name: "Twitch Games", icon: "🎯", category: "Игры", action: "https://www.twitch.tv/directory", isNew: false, popularity: 76 },
+            { name: "Itch.io", icon: "🎨", category: "Игры", action: "https://itch.io", isNew: false, popularity: 45 },
+            { name: "CrazyGames", icon: "🤪", category: "Игры", action: "https://www.crazygames.com", isNew: false, popularity: 55 },
+            { name: "Poki", icon: "🕹️", category: "Игры", action: "https://poki.com", isNew: false, popularity: 58 },
+            { name: "Y8", icon: "🎲", category: "Игры", action: "https://www.y8.com", isNew: false, popularity: 44 },
+            { name: "Miniclip", icon: "🕹️", category: "Игры", action: "https://www.miniclip.com", isNew: false, popularity: 40 },
+            { name: "Armor Games", icon: "🛡️", category: "Игры", action: "https://armorgames.com", isNew: false, popularity: 35 },
+            { name: "Kongregate", icon: "🐒", category: "Игры", action: "https://www.kongregate.com", isNew: false, popularity: 34 },
+            { name: "Newgrounds", icon: "🟠", category: "Игры", action: "https://www.newgrounds.com", isNew: false, popularity: 37 },
+            { name: "Game Jolt", icon: "🎮", category: "Игры", action: "https://gamejolt.com", isNew: false, popularity: 29 },
+
+            // ---------- НОВОСТИ ----------
+            { name: "Google News", icon: "📰", category: "Новости", action: "https://news.google.com", isNew: false, popularity: 84 },
+            { name: "Яндекс Новости", icon: "🟡", category: "Новости", action: "https://news.yandex.ru", isNew: false, popularity: 82 },
+            { name: "РБК", icon: "🔴", category: "Новости", action: "https://www.rbc.ru", isNew: false, popularity: 74 },
+            { name: "Коммерсантъ", icon: "📄", category: "Новости", action: "https://www.kommersant.ru", isNew: false, popularity: 65 },
+            { name: "Ведомости", icon: "📊", category: "Новости", action: "https://www.vedomosti.ru", isNew: false, popularity: 62 },
+            { name: "Lenta.ru", icon: "📝", category: "Новости", action: "https://lenta.ru", isNew: false, popularity: 78 },
+            { name: "Meduza", icon: "🦑", category: "Новости", action: "https://meduza.io", isNew: false, popularity: 67 },
+            { name: "Reuters", icon: "🌐", category: "Новости", action: "https://www.reuters.com", isNew: false, popularity: 80 },
+            { name: "AP News", icon: "📡", category: "Новости", action: "https://apnews.com", isNew: false, popularity: 76 },
+            { name: "The Guardian", icon: "🇬🇧", category: "Новости", action: "https://www.theguardian.com", isNew: false, popularity: 79 },
+            { name: "NY Times", icon: "🗽", category: "Новости", action: "https://www.nytimes.com", isNew: false, popularity: 81 },
+            { name: "Washington Post", icon: "🏛️", category: "Новости", action: "https://www.washingtonpost.com", isNew: false, popularity: 75 },
+            { name: "Habr", icon: "💻", category: "Новости", action: "https://habr.com", isNew: false, popularity: 71 },
+            { name: "Reddit", icon: "🤖", category: "Новости", action: "https://www.reddit.com", isNew: false, popularity: 89 },
+            { name: "Hacker News", icon: "🟠", category: "Новости", action: "https://news.ycombinator.com", isNew: false, popularity: 60 },
+            { name: "Forbes", icon: "💼", category: "Новости", action: "https://www.forbes.ru", isNew: false, popularity: 70 },
+            { name: "Bloomberg", icon: "📈", category: "Новости", action: "https://www.bloomberg.com", isNew: false, popularity: 73 },
+            { name: "The Verge", icon: "🔷", category: "Новости", action: "https://www.theverge.com", isNew: false, popularity: 64 },
+            { name: "TechCrunch", icon: "🚀", category: "Новости", action: "https://techcrunch.com", isNew: false, popularity: 61 },
+            { name: "Wired", icon: "⚡", category: "Новости", action: "https://www.wired.com", isNew: false, popularity: 59 },
+
+            // ---------- СОЦСЕТИ ----------
+            { name: "VK", icon: "🔵", category: "Соцсети", action: "https://vk.com", isNew: true, popularity: 98 },
+            { name: "Telegram", icon: "✈️", category: "Соцсети", action: "https://web.telegram.org", isNew: false, popularity: 97 },
+            { name: "WhatsApp", icon: "💬", category: "Соцсети", action: "https://web.whatsapp.com", isNew: false, popularity: 96 },
+            { name: "Instagram", icon: "📷", category: "Соцсети", action: "https://www.instagram.com", isNew: false, popularity: 95 },
+            { name: "Facebook", icon: "🔷", category: "Соцсети", action: "https://www.facebook.com", isNew: false, popularity: 93 },
+            { name: "X (Twitter)", icon: "🐦", category: "Соцсети", action: "https://x.com", isNew: false, popularity: 91 },
+            { name: "TikTok", icon: "🎵", category: "Соцсети", action: "https://www.tiktok.com", isNew: false, popularity: 99 },
+            { name: "LinkedIn", icon: "💼", category: "Соцсети", action: "https://www.linkedin.com", isNew: false, popularity: 77 },
+            { name: "Pinterest", icon: "📌", category: "Соцсети", action: "https://www.pinterest.com", isNew: false, popularity: 72 },
+            { name: "Snapchat", icon: "👻", category: "Соцсети", action: "https://www.snapchat.com", isNew: false, popularity: 74 },
+            { name: "Discord", icon: "🎧", category: "Соцсети", action: "https://discord.com", isNew: false, popularity: 88 },
+            { name: "Tumblr", icon: "📝", category: "Соцсети", action: "https://www.tumblr.com", isNew: false, popularity: 55 },
+            { name: "Mastodon", icon: "🐘", category: "Соцсети", action: "https://mastodon.social", isNew: false, popularity: 42 },
+            { name: "Bluesky", icon: "🦋", category: "Соцсети", action: "https://bsky.app", isNew: false, popularity: 58 },
+            { name: "Threads", icon: "🧵", category: "Соцсети", action: "https://www.threads.net", isNew: false, popularity: 66 },
+            { name: "MAX", icon: "💠", category: "Соцсети", action: "https://web.max.ru", isNew: true, popularity: 87 },
+            { name: "Одноклассники", icon: "🟠", category: "Соцсети", action: "https://ok.ru", isNew: false, popularity: 76 },
+            { name: "Мой Мир", icon: "🌍", category: "Соцсети", action: "https://my.mail.ru", isNew: false, popularity: 50 },
+            { name: "Viber", icon: "🟣", category: "Соцсети", action: "https://www.viber.com", isNew: false, popularity: 68 },
+            { name: "Signal", icon: "🔒", category: "Соцсети", action: "https://signal.org", isNew: false, popularity: 57 },
+
+            // ---------- УТИЛИТЫ / ИИ ----------
+            { name: "Google", icon: "🔍", category: "Утилиты", action: "https://www.google.com", isNew: false, popularity: 100 },
+            { name: "Яндекс", icon: "🟡", category: "Утилиты", action: "https://ya.ru", isNew: false, popularity: 95 },
+            { name: "Gmail", icon: "📧", category: "Утилиты", action: "https://mail.google.com", isNew: false, popularity: 94 },
+            { name: "Google Drive", icon: "📁", category: "Утилиты", action: "https://drive.google.com", isNew: false, popularity: 92 },
+            { name: "Google Maps", icon: "🗺️", category: "Утилиты", action: "https://maps.google.com", isNew: false, popularity: 93 },
+            { name: "Переводчик", icon: "🌐", category: "Утилиты", action: "https://translate.google.com", isNew: false, popularity: 88 },
+            { name: "Погода", icon: "☀️", category: "Утилиты", action: "https://yandex.ru/pogoda", isNew: false, popularity: 80 },
+            { name: "Пробки", icon: "🚗", category: "Утилиты", action: "https://yandex.ru/maps", isNew: false, popularity: 75 },
+            { name: "Калькулятор", icon: "🧮", category: "Утилиты", action: "https://www.google.com/search?q=calculator", isNew: false, popularity: 60 },
+            { name: "Заметки", icon: "📝", category: "Утилиты", action: "https://keep.google.com", isNew: false, popularity: 70 },
+            { name: "Календарь", icon: "📅", category: "Утилиты", action: "https://calendar.google.com", isNew: false, popularity: 78 },
+            { name: "ChatGPT", icon: "🤖", category: "Утилиты", action: "https://chat.openai.com", isNew: true, popularity: 99 },
+            { name: "Claude", icon: "🧠", category: "Утилиты", action: "https://claude.ai", isNew: true, popularity: 91 },
+            { name: "Gemini", icon: "💎", category: "Утилиты", action: "https://gemini.google.com", isNew: true, popularity: 90 },
+            { name: "Копилот", icon: "🪟", category: "Утилиты", action: "https://copilot.microsoft.com", isNew: false, popularity: 82 },
+            { name: "Perplexity", icon: "🔎", category: "Утилиты", action: "https://www.perplexity.ai", isNew: true, popularity: 84 },
+            { name: "DeepSeek", icon: "🐋", category: "Утилиты", action: "https://chat.deepseek.com", isNew: true, popularity: 86 },
+            { name: "Grok", icon: "⚡", category: "Утилиты", action: "https://grok.com", isNew: true, popularity: 79 },
+            { name: "Mistral", icon: "🌪️", category: "Утилиты", action: "https://chat.mistral.ai", isNew: true, popularity: 65 },
+            { name: "Hugging Face", icon: "🤗", category: "Утилиты", action: "https://huggingface.co", isNew: false, popularity: 68 },
+            { name: "Midjourney", icon: "🎨", category: "Утилиты", action: "https://www.midjourney.com", isNew: false, popularity: 73 },
+            { name: "DALL·E", icon: "🖼️", category: "Утилиты", action: "https://openai.com/dall-e-3", isNew: false, popularity: 71 },
+            { name: "Canva", icon: "🎭", category: "Утилиты", action: "https://www.canva.com", isNew: false, popularity: 81 },
+            { name: "Figma", icon: "🎯", category: "Утилиты", action: "https://www.figma.com", isNew: false, popularity: 77 },
+            { name: "Notion", icon: "📓", category: "Утилиты", action: "https://www.notion.so", isNew: false, popularity: 74 },
+
+            // ---------- ПОКУПКИ / ФИНАНСЫ ----------
+            { name: "Ozon", icon: "🛒", category: "Покупки", action: "https://www.ozon.ru", isNew: false, popularity: 90 },
+            { name: "Wildberries", icon: "🟣", category: "Покупки", action: "https://www.wildberries.ru", isNew: false, popularity: 92 },
+            { name: "Яндекс Маркет", icon: "🟡", category: "Покупки", action: "https://market.yandex.ru", isNew: false, popularity: 84 },
+            { name: "AliExpress", icon: "🟠", category: "Покупки", action: "https://aliexpress.ru", isNew: false, popularity: 86 },
+            { name: "Amazon", icon: "📦", category: "Покупки", action: "https://www.amazon.com", isNew: false, popularity: 95 },
+            { name: "eBay", icon: "🏷️", category: "Покупки", action: "https://www.ebay.com", isNew: false, popularity: 82 },
+            { name: "Avito", icon: "🔵", category: "Покупки", action: "https://www.avito.ru", isNew: false, popularity: 88 },
+            { name: "Сбербанк", icon: "🟢", category: "Финансы", action: "https://www.sberbank.ru", isNew: false, popularity: 91 },
+            { name: "Тинькофф", icon: "🟡", category: "Финансы", action: "https://www.tinkoff.ru", isNew: false, popularity: 87 },
+            { name: "Альфа-Банк", icon: "🔴", category: "Финансы", action: "https://alfabank.ru", isNew: false, popularity: 80 },
+            { name: "ВТБ", icon: "🔵", category: "Финансы", action: "https://www.vtb.ru", isNew: false, popularity: 78 },
+            { name: "PayPal", icon: "💙", category: "Финансы", action: "https://www.paypal.com", isNew: false, popularity: 85 },
+            { name: "CoinMarketCap", icon: "🪙", category: "Финансы", action: "https://coinmarketcap.com", isNew: false, popularity: 72 },
+            { name: "TradingView", icon: "📈", category: "Финансы", action: "https://www.tradingview.com", isNew: false, popularity: 76 },
+            { name: "Мосбиржа", icon: "🏦", category: "Финансы", action: "https://www.moex.com", isNew: false, popularity: 66 },
+            { name: "Lamoda", icon: "👗", category: "Покупки", action: "https://www.lamoda.ru", isNew: false, popularity: 70 },
+            { name: "Dns", icon: "💻", category: "Покупки", action: "https://www.dns-shop.ru", isNew: false, popularity: 73 },
+            { name: "М.Видео", icon: "📺", category: "Покупки", action: "https://www.mvideo.ru", isNew: false, popularity: 69 },
+            { name: "Эльдорадо", icon: "🔌", category: "Покупки", action: "https://www.eldorado.ru", isNew: false, popularity: 63 },
+            { name: "СберМегаМаркет", icon: "🛍️", category: "Покупки", action: "https://megamarket.ru", isNew: false, popularity: 65 },
+            { name: "Купер", icon: "🟢", category: "Покупки", action: "https://kuper.ru", isNew: false, popularity: 60 },
+
+            // ---------- СИСТЕМА / MSX ----------
+            { name: "MSX Настройки", icon: "⚙️", category: "Система", action: "msx://settings", isNew: false, popularity: 30 },
+            { name: "MSX Меню", icon: "📋", category: "Система", action: "https://msx.benzac.de", isNew: false, popularity: 50 },
+            { name: "Мой Сервер", icon: "💾", category: "Система", action: "http://192.168.1.100:8080", isNew: true, popularity: 25 },
+            { name: "Jellyfin Local", icon: "🪼", category: "Система", action: "http://localhost:8096", isNew: true, popularity: 28 },
+            { name: "Home Assistant", icon: "🏠", category: "Система", action: "http://homeassistant.local:8123", isNew: false, popularity: 55 },
+            { name: "Nextcloud", icon: "☁️", category: "Система", action: "https://nextcloud.com", isNew: false, popularity: 62 },
+            { name: "GitHub", icon: "🐙", category: "Система", action: "https://github.com", isNew: false, popularity: 91 },
+            { name: "GitLab", icon: "🦊", category: "Система", action: "https://gitlab.com", isNew: false, popularity: 70 },
+            { name: "Speedtest", icon: "⚡", category: "Система", action: "https://www.speedtest.net", isNew: false, popularity: 68 },
+            { name: "Проверка IP", icon: "🌍", category: "Система", action: "https://2ip.ru", isNew: false, popularity: 45 },
+            { name: "Zona", icon: "🎭", category: "Система", action: "https://m.zona.ms", isNew: true, popularity: 80 },
+            { name: "MAX", icon: "💠", category: "Система", action: "https://web.max.ru", isNew: true, popularity: 87 },
+            { name: "RuTracker", icon: "🏴‍☠️", category: "Система", action: "https://rutracker.org", isNew: false, popularity: 75 },
+            { name: "NNM-Club", icon: "📥", category: "Система", action: "https://nnmclub.to", isNew: false, popularity: 60 },
+            { name: "Rutor", icon: "🔎", category: "Система", action: "https://rutor.info", isNew: false, popularity: 58 },
+            { name: "Kinozal", icon: "🎬", category: "Система", action: "https://kinozal.tv", isNew: false, popularity: 55 },
+            { name: "LostFilm", icon: "🎙️", category: "Система", action: "https://www.lostfilm.tv", isNew: false, popularity: 72 },
+            { name: "HDrezka", icon: "🎥", category: "Система", action: "https://hdrezka.ag", isNew: false, popularity: 78 },
+            { name: "Filmix", icon: "🍿", category: "Система", action: "https://filmix.ac", isNew: false, popularity: 62 },
+            { name: "База MSX", icon: "📚", category: "Система", action: "https://msx.benzac.de/info/", isNew: false, popularity: 40 },
+            { name: "OpenWeather", icon: "🌤️", category: "Система", action: "https://openweathermap.org", isNew: false, popularity: 52 },
+            { name: "Cloudflare", icon: "🟠", category: "Система", action: "https://www.cloudflare.com", isNew: false, popularity: 74 },
+            { name: "Vercel", icon: "▲", category: "Система", action: "https://vercel.com", isNew: false, popularity: 61 },
+            { name: "Netlify", icon: "🟢", category: "Система", action: "https://www.netlify.com", isNew: false, popularity: 57 },
+            { name: "Docker Hub", icon: "🐳", category: "Система", action: "https://hub.docker.com", isNew: false, popularity: 64 }
+        ];
+
+        // ============================================================
+        //  ЛОГИКА
+        // ============================================================
+
+        const container = document.getElementById('categoriesContainer');
+        const filtersBox = document.getElementById('filters');
+        const searchInput = document.getElementById('search');
+        const clockEl = document.getElementById('clock');
+
+        let activeCategory = 'Самое популярное';
+
+        const categoryOrder = [
+            'Медиа', 'ТВ', 'Музыка', 'Игры', 'Новости',
+            'Соцсети', 'Утилиты', 'Покупки', 'Финансы', 'Система'
+        ];
+
+        // "Самое популярное" — первая вкладка
+        const allCategories = ['Самое популярное', 'Все', ...categoryOrder];
+
+        // ---- Фильтры ----
+        function renderFilters() {
+            filtersBox.innerHTML = '';
+            allCategories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn' +
+                    (cat === activeCategory ? ' active' : '') +
+                    (cat === 'Самое популярное' ? ' popular' : '');
+                btn.textContent = cat;
+                btn.addEventListener('click', () => {
+                    activeCategory = cat;
+                    renderFilters();
+                    renderApps();
+                });
+                filtersBox.appendChild(btn);
+            });
+        }
+
+        // ---- Создание карточки ----
+        function createCard(app) {
+            const card = document.createElement('a');
+            card.className = 'app-card' + (app.popularity >= 90 ? ' top-card' : '');
+            card.href = app.action;
+            if (app.action.startsWith('http')) card.target = '_blank';
+
+            // Бейдж TOP (популярность >= 90)
+            if (app.popularity >= 90) {
+                const top = document.createElement('span');
+                top.className = 'badge-top';
+                top.textContent = '🔥 TOP';
+                card.appendChild(top);
+            }
+
+            // Бейдж NEW
+            if (app.isNew) {
+                const badge = document.createElement('span');
+                badge.className = 'badge-new';
+                badge.textContent = 'NEW';
+                card.appendChild(badge);
+            }
+
+            const icon = document.createElement('div');
+            icon.className = 'app-icon';
+            icon.textContent = app.icon;
+            card.appendChild(icon);
+
+            const name = document.createElement('div');
+            name.className = 'app-name';
+            name.textContent = app.name;
+            card.appendChild(name);
+
+            // Рейтинг (показываем только в топ-режиме)
+            if (activeCategory === 'Самое популярное') {
+                const pop = document.createElement('div');
+                pop.className = 'app-pop';
+                pop.textContent = `★ ${app.popularity}`;
+                card.appendChild(pop);
+            }
+
+            return card;
+        }
+
+        // ---- Рендер ----
+        function renderApps() {
+            const query = searchInput.value.trim().toLowerCase();
+            container.innerHTML = '';
+
+            // ===== РЕЖИМ "САМОЕ ПОПУЛЯРНОЕ" =====
+            if (activeCategory === 'Самое популярное') {
+                const top = apps
+                    .filter(app => !query ||
+                        app.name.toLowerCase().includes(query) ||
+                        app.category.toLowerCase().includes(query))
+                    .sort((a, b) => b.popularity - a.popularity);
+
+                if (top.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.style.cssText = 'text-align:center; color:#6a7a99; padding:3rem;';
+                    empty.textContent = 'Ничего не найдено 😕';
+                    container.appendChild(empty);
+                    return;
+                }
+
+                const section = document.createElement('div');
+                section.className = 'category-section';
+
+                const title = document.createElement('div');
+                title.className = 'category-title popular-title';
+                title.innerHTML = `🔥 Самое популярное <span class="count">(${top.length})</span>`;
+                section.appendChild(title);
+
+                const grid = document.createElement('div');
+                grid.className = 'app-grid';
+                top.forEach(app => grid.appendChild(createCard(app)));
+                section.appendChild(grid);
+                container.appendChild(section);
+                return;
+            }
+
+            // ===== РЕЖИМ "ВСЕ" =====
+            if (activeCategory === 'Все') {
+                let totalShown = 0;
+                categoryOrder.forEach(cat => {
+                    const items = apps.filter(app => {
+                        const inCat = app.category === cat;
+                        const matchQuery = !query ||
+                            app.name.toLowerCase().includes(query) ||
+                            app.category.toLowerCase().includes(query);
+                        return inCat && matchQuery;
+                    });
+                    if (items.length === 0) return;
+                    totalShown += items.length;
+
+                    const section = document.createElement('div');
+                    section.className = 'category-section';
+                    const title = document.createElement('div');
+                    title.className = 'category-title';
+                    title.innerHTML = `${cat} <span class="count">(${items.length})</span>`;
+                    section.appendChild(title);
+                    const grid = document.createElement('div');
+                    grid.className = 'app-grid';
+                    items.forEach(app => grid.appendChild(createCard(app)));
+                    section.appendChild(grid);
+                    container.appendChild(section);
+                });
+
+                if (totalShown === 0) {
+                    const empty = document.createElement('div');
+                    empty.style.cssText = 'text-align:center; color:#6a7a99; padding:3rem;';
+                    empty.textContent = 'Ничего не найдено 😕';
+                    container.appendChild(empty);
+                }
+                return;
+            }
+
+            // ===== ОДНА КАТЕГОРИЯ =====
+            const items = apps.filter(app => {
+                const inCat = app.category === activeCategory;
+                const matchQuery = !query ||
+                    app.name.toLowerCase().includes(query) ||
+                    app.category.toLowerCase().includes(query);
+                return inCat && matchQuery;
+            });
+
+            if (items.length === 0) {
+                const empty = document.createElement('div');
+                empty.style.cssText = 'text-align:center; color:#6a7a99; padding:3rem;';
+                empty.textContent = 'Ничего не найдено 😕';
+                container.appendChild(empty);
+                return;
+            }
+
+            const section = document.createElement('div');
+            section.className = 'category-section';
+            const title = document.createElement('div');
+            title.className = 'category-title';
+            title.innerHTML = `${activeCategory} <span class="count">(${items.length})</span>`;
+            section.appendChild(title);
+            const grid = document.createElement('div');
+            grid.className = 'app-grid';
+            items.forEach(app => grid.appendChild(createCard(app)));
+            section.appendChild(grid);
+            container.appendChild(section);
+        }
+
+        // ---- Часы ----
+        function updateClock() {
+            const now = new Date();
+            clockEl.textContent =
+                String(now.getHours()).padStart(2, '0') + ':' +
+                String(now.getMinutes()).padStart(2, '0');
+        }
+
+        // ---- Поиск ----
+        searchInput.addEventListener('input', renderApps);
+
+        // ---- Навигация стрелками ----
+        document.addEventListener('keydown', (e) => {
+            const focusable = Array.from(document.querySelectorAll('.app-card'));
+            if (!focusable.length) return;
+            const current = document.activeElement;
+            let index = focusable.indexOf(current);
+
+            const firstGrid = document.querySelector('.app-grid');
+            const cols = firstGrid
+                ? getComputedStyle(firstGrid).gridTemplateColumns.split(' ').length
+                : 1;
+
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                if (index < focusable.length - 1) focusable[index + 1].focus();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                if (index > 0) focusable[index - 1].focus();
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                const next = index + cols;
+                if (next < focusable.length) focusable[next].focus();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                const prev = index - cols;
+                if (prev >= 0) focusable[prev].focus();
+            }
+        });
+
+        // ---- Инициализация ----
+        renderFilters();
+        renderApps();
+        updateClock();
+        setInterval(updateClock, 1000);
+    </script>
+</body>
+</html>
